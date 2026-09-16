@@ -1,0 +1,42 @@
+#!/usr/bin/bash
+set -euo pipefail
+curve_config="${XDG_CONFIG_HOME:-$HOME/.config}/niri/trackpad-curve.conf"
+scroll_config="${XDG_CONFIG_HOME:-$HOME/.config}/niri/trackpad-scroll.conf"
+case "${1:-status}" in
+    on|off)
+        [[ -f "$curve_config" ]] || { echo "Missing curve config: $curve_config" >&2; exit 1; }
+        curve_enabled=0
+        [[ "$1" == on ]] && curve_enabled=1
+        sed -i "s/^enabled=.*/enabled=$curve_enabled/" "$curve_config"
+        echo "Trackpad curve $1. A loaded adapter picks this up within one second."
+        ;;
+    scroll-on|scroll-off)
+        [[ -f "$scroll_config" ]] || { echo "Missing scroll config: $scroll_config" >&2; exit 1; }
+        scroll_enabled=0
+        [[ "$1" == scroll-on ]] && scroll_enabled=1
+        sed -i "s/^enabled=.*/enabled=$scroll_enabled/" "$scroll_config"
+        echo "Scroll curve ${1#scroll-}. A loaded adapter picks this up within one second."
+        ;;
+    status)
+        if [[ -f "$curve_config" ]]; then
+            rg '^(enabled|slow_gain|fast_gain|slow_speed|fast_speed)=' "$curve_config"
+        else
+            echo "No curve configuration installed."
+        fi
+        if [[ -f "$scroll_config" ]]; then
+            echo "Vertical scrolling:"
+            rg '^(enabled|slow_multiplier|fast_multiplier|slow_speed|fast_speed)=' "$scroll_config"
+        fi
+        curve_pid="$(systemctl --user show niri.service -p MainPID --value 2>/dev/null || true)"
+        if [[ "$curve_pid" =~ ^[1-9][0-9]*$ ]] &&
+           rg -q 'libniri-trackpad-curve.so' "/proc/$curve_pid/maps" 2>/dev/null; then
+            echo "Adapter loaded in Niri (PID $curve_pid)."
+            if rg -q 'libniri-trackpad-curve.so.*\(deleted\)' "/proc/$curve_pid/maps" 2>/dev/null; then
+                echo "Adapter update pending; log out and back in to load the installed version."
+            fi
+        else
+            echo "Adapter not detected in this session; log out and back in to load it."
+        fi
+        ;;
+    *) echo "Usage: trackpad-curve [status|on|off|scroll-on|scroll-off]" >&2; exit 2 ;;
+esac

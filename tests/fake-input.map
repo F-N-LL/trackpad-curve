@@ -1,0 +1,7 @@
+LIBINPUT_0.12.0 {
+    global: libinput_*;
+    local: *;
+};
+LIBINPUT_1.19 {
+    global: libinput_event_pointer_get_scroll_value;
+} LIBINPUT_0.12.0;

@@ -1,0 +1,10 @@
+#!/usr/bin/bash
+set -euo pipefail
+curve_lib="${XDG_DATA_HOME:-$HOME/.local/share}/niri-trackpad-curve/libniri-trackpad-curve.so"
+curve_config="${XDG_CONFIG_HOME:-$HOME/.config}/niri/trackpad-curve.conf"
+if [[ -r "$curve_lib" && -r "$curve_config" ]]; then
+    export NIRI_TRACKPAD_CURVE_CONFIG="$curve_config"
+    export NIRI_TRACKPAD_SCROLL_CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/niri/trackpad-scroll.conf"
+    export LD_PRELOAD="${LD_PRELOAD:+$LD_PRELOAD:}$curve_lib"
+fi
+exec /usr/bin/niri "$@"
