@@ -16,6 +16,18 @@ Tested on Fedora 44, Niri 26.04, and libinput 1.31 with a Lenovo Yoga Slim 7
 Niri, libinput, GCC, and Make. Other hardware needs its own `device_name` and
 usually its own `units_per_mm` value.
 
+## At a glance
+
+```mermaid
+flowchart TD
+  TP["Touchpad"] --> LI["libinput"]
+  LI --> AD["curve adapter · C<br/>preloaded only into niri.service"]
+  CF["curve.conf · scroll.conf"] --> AD
+  AD -->|"pointer motion: speed curve"| NI["Niri"]
+  AD -->|"vertical two-finger scroll: curve"| NI
+  AD -.->|"taps, buttons, wheels, other devices: unchanged"| NI
+```
+
 ## Install
 
 Review the source and installer before running them. Install as your desktop
